@@ -11,7 +11,7 @@ REPO = Path(__file__).resolve().parents[3]
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="AXIOM_", env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_prefix="AXIOM_", env_file=".env", extra="ignore", hide_input_in_errors=True)
     env: str = "development"
     database_url: str = "postgresql://axiom:axiom@127.0.0.1:5432/axiom"
     db_transaction_pooler: bool = False
@@ -19,6 +19,11 @@ class Settings(BaseSettings):
     dev_auth: bool = False
     data_dir: Path = Path(".data")
     bucket: str = ""
+    s3_endpoint_url: str = ""
+    s3_region: str = "us-east-1"
+    s3_access_key_id: SecretStr = SecretStr("")
+    s3_secret_access_key: SecretStr = SecretStr("")
+    s3_session_token: SecretStr = SecretStr("")
     clerk_issuer: str = ""
     clerk_publishable_key: str = Field(default="", validation_alias="NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY")
     clerk_jwks_url: str = ""
@@ -44,6 +49,11 @@ class Settings(BaseSettings):
     def production_contract(self):
         if self.env not in {"development", "test", "production"}:
             raise ValueError("AXIOM_ENV must be development, test or production")
+        custom_s3 = (
+            self.s3_endpoint_url, self.s3_access_key_id.get_secret_value(), self.s3_secret_access_key.get_secret_value(),
+        )
+        if (any(custom_s3) or self.s3_session_token.get_secret_value()) and not all(custom_s3):
+            raise ValueError("Custom S3 requires an endpoint, an access key ID, and a secret access key")
         if self.env == "production":
             if self.dev_auth or not all((
                 self.clerk_issuer, self.clerk_secret_key, self.groq_key.get_secret_value(), self.bucket, self.runner_socket,

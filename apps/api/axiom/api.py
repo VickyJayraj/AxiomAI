@@ -66,6 +66,7 @@ async def response_headers(request, call_next):
         response.headers["Cache-Control"] = "private, no-store"
     elif response.status_code < 400 and request.url.path.startswith("/_next/static/"):
         response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        response.headers["Vercel-CDN-Cache-Control"] = "public, s-maxage=31536000"
     elif response.headers.get("Content-Type", "").startswith("text/html"):
         response.headers["Cache-Control"] = "no-cache"
     return response

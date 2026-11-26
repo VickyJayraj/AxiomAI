@@ -3,6 +3,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import boto3
+from botocore.config import Config
 
 from .config import settings
 
@@ -25,6 +26,15 @@ def copy_bounded(source, target: Path, limit: int):
 
 @lru_cache
 def s3():
+    cfg = settings()
+    if cfg.s3_endpoint_url:
+        return boto3.client(
+            "s3", endpoint_url=cfg.s3_endpoint_url, region_name=cfg.s3_region,
+            aws_access_key_id=cfg.s3_access_key_id.get_secret_value(),
+            aws_secret_access_key=cfg.s3_secret_access_key.get_secret_value(),
+            aws_session_token=cfg.s3_session_token.get_secret_value() or None,
+            config=Config(request_checksum_calculation="when_required", response_checksum_validation="when_required"),
+        )
     return boto3.client("s3")
 
 
