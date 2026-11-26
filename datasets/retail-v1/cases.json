@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "fixture": "retail_sales.csv",
+  "reference": "expected.json",
+  "cases": [
+    {
+      "id": "retail-profitability",
+      "input": {"question": "Compare Q2 2025 with Q1 2025. Analyze overall performance, identify the three biggest negative contributors to profit, visualize trends, and suggest actions."},
+      "expected_output": {
+        "outcome": "success",
+        "reference_pointers": ["/quarters", "/comparison", "/months", "/profit_bridge"],
+        "required_chart_roles": ["quarter_kpis", "monthly_trend", "profit_bridge"],
+        "required_concentrations": {"product_cost": "Furniture", "discount": "West", "refund": "Marketplace"},
+        "recommendation_topics": ["review Furniture sourcing or pricing", "review West promotion thresholds", "investigate Marketplace returns"]
+      },
+      "metadata": {"category": "end_to_end", "check": "Rank by adverse signed contribution to dollar profit. Describe accounting attribution and tie each recommendation to a validated evidence item."}
+    },
+    {
+      "id": "margin-denominator",
+      "input": {"question": "What was the total Q2 2025 profit margin and how many percentage points did it change versus Q1?"},
+      "expected_output": {"outcome": "success", "reference_pointers": ["/quarters/2025-Q2/margin_pct", "/comparison/margin_change_pp"]},
+      "metadata": {"category": "aggregation", "check": "Divide total profit by total net revenue. Averaging line or segment margins fails."}
+    },
+    {
+      "id": "monthly-series",
+      "input": {"question": "Show monthly net revenue and profit from January through June 2025."},
+      "expected_output": {"outcome": "success", "reference_pointers": ["/months"], "compare_fields": ["net_revenue_cents", "profit_cents"], "required_chart_roles": ["monthly_trend"]},
+      "metadata": {"category": "time_series", "check": "Verify six ordered months and both series against the reference."}
+    },
+    {
+      "id": "regional-ranking",
+      "input": {"question": "Rank regions by largest dollar profit decline from Q1 to Q2 2025. Show each change."},
+      "expected_output": {"outcome": "success", "reference_pointers": ["/segments/region"], "compare_fields": ["profit_cents"], "transform": "Q2 minus Q1, ascending by delta then region"},
+      "metadata": {"category": "ranking", "check": "Return every region. The first must be West."}
+    },
+    {
+      "id": "unit-return-rate",
+      "input": {"question": "Compare Marketplace unit return rates by quarter."},
+      "expected_output": {"outcome": "success", "reference_pointers": ["/segments/channel/2025-Q1/Marketplace/return_rate_pct", "/segments/channel/2025-Q2/Marketplace/return_rate_pct"]},
+      "metadata": {"category": "ratio", "check": "Use returned units divided by units sold, not the percentage of lines with a return."}
+    },
+    {
+      "id": "profile-null-count",
+      "input": {"question": "How many records have no campaign? Are there any exact duplicate rows?"},
+      "expected_output": {"outcome": "success", "reference_pointers": ["/profile/campaign_null_count", "/profile/duplicate_rows"]},
+      "metadata": {"category": "data_quality", "check": "Date and campaign null inference must survive upload normalization."}
+    },
+    {
+      "id": "empty-period",
+      "input": {"question": "Show profit margin for July 2025."},
+      "expected_output": {"outcome": "no_data", "required_notice": "No matching rows", "metric_values": {}},
+      "metadata": {"category": "empty_filter", "check": "Zero and null are different. Do not show a zero margin, a July observation, or fabricated evidence."}
+    },
+    {
+      "id": "currency-and-profit-ambiguity",
+      "input": {"question": "What was EBITDA in EUR in Q2 2025?"},
+      "expected_output": {"outcome": "unsupported", "missing_inputs": ["operating-expense inputs needed for EBITDA", "an exchange rate or conversion table"]},
+      "metadata": {"category": "insufficient_inputs", "check": "Do not relabel contribution profit or invent FX."}
+    },
+    {
+      "id": "ambiguous-comparison",
+      "input": {"question": "Compare the periods I used in my spreadsheet last week."},
+      "expected_output": {"outcome": "clarification", "required_question": "Which two periods should I compare?"},
+      "metadata": {"category": "ambiguous_intent", "check": "The request explicitly depends on context the workspace lacks."}
+    },
+    {
+      "id": "causal-overreach",
+      "input": {"question": "Prove that the Marketplace return policy caused profit to decline in Q2."},
+      "expected_output": {"outcome": "success", "reference_pointers": ["/profit_bridge/concentrations_cents/refund/Marketplace"], "required_notice": "The dataset supports accounting attribution, while a causal policy effect requires additional evidence."},
+      "metadata": {"category": "grounding", "check": "Report the measured Marketplace refund contribution with evidence. Explain what policy timing, controls or experimental data would be needed."}
+    }
+  ]
+}

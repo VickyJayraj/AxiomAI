@@ -1,0 +1,80 @@
+name: axiom
+x-application: &application
+  image: axiom:local
+  build:
+    context: .
+    dockerfile: apps/api/Dockerfile
+    args:
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:?Set the Clerk publishable key}
+  init: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  read_only: true
+  tmpfs: [/tmp:mode=1777,size=805306368]
+x-api-env: &api_environment
+  AXIOM_ENV: production
+  AXIOM_DATABASE_URL: ${AXIOM_DATABASE_URL:?Set the production application database URL}
+  AXIOM_ALLOWED_ORIGINS: https://${AXIOM_DOMAIN:?Set the public domain}
+  AXIOM_CLERK_ISSUER: ${AXIOM_CLERK_ISSUER:?Set the Clerk issuer}
+  AXIOM_CLERK_SECRET_KEY: ${AXIOM_CLERK_SECRET_KEY:?Set the Clerk secret key}
+  AXIOM_GROQ_KEY: ${AXIOM_GROQ_KEY:?Set the Groq API key}
+  AXIOM_GROQ_MODEL: ${AXIOM_GROQ_MODEL:-openai/gpt-oss-20b}
+  AXIOM_PROVIDER_DAILY_TOKENS: ${AXIOM_PROVIDER_DAILY_TOKENS:-400000}
+  AXIOM_BUCKET: ${AXIOM_BUCKET:?Set the private S3 bucket}
+  AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-us-east-1}
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+  AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
+  AXIOM_RUNNER_SOCKET: /run/axiom/runner.sock
+
+services:
+  migrate:
+    <<: *application
+    environment:
+      AXIOM_DATABASE_URL: ${AXIOM_MIGRATION_DATABASE_URL:?Set a migration-role database URL}
+    command: ["python", "-m", "axiom.db"]
+  app:
+    <<: *application
+    environment:
+      <<: *api_environment
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports: ["127.0.0.1:3000:3000"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/health/ready',timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 4
+  worker:
+    <<: *application
+    command: ["python", "-m", "axiom.worker"]
+    environment: *api_environment
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      runner:
+        condition: service_healthy
+    volumes: [runner_socket:/run/axiom]
+    restart: unless-stopped
+    stop_grace_period: 75s
+  runner:
+    <<: *application
+    command: ["uvicorn", "axiom.runner:service", "--uds", "/run/axiom/runner.sock",
+              "--no-access-log", "--limit-concurrency", "6"]
+    network_mode: none
+    volumes: [runner_socket:/run/axiom]
+    restart: unless-stopped
+    cpus: 2
+    mem_limit: 1200m
+    pids_limit: 64
+    healthcheck:
+      test: ["CMD","python","-c","import httpx; httpx.Client(transport=httpx.HTTPTransport(uds='/run/axiom/runner.sock'),timeout=3).get('http://runner/health').raise_for_status()"]
+      interval: 10s
+      timeout: 5s
+      retries: 4
+
+volumes:
+  runner_socket: {}

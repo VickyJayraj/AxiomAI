@@ -1,0 +1,22 @@
+export type Role = "owner" | "editor" | "viewer";
+export type Workspace = { id: string; name: string; role: Role; provider_consent_at?: string | null; provider?: "groq" | null };
+export type Column = { key: string; label: string; type: string; null_count: number; distinct_estimate: number };
+export type Cell = string | number | boolean | null;
+export type Row = Record<string, Cell>;
+export type Profile = { rows: number; columns: Column[]; duplicate_rows: number; sha256: string; preview: Row[]; sheet: string | null };
+export type Dataset = { id: string; name: string; filename: string; status: string; size_bytes: number; family_id: string; version_number: number; error: string | null; profile?: Profile };
+export type Thread = { id: string; title: string; dataset_id: string };
+export type Run = { id: string; thread_id: string; question: string; dataset_id: string; status: string; error: string | null; dataset_name: string };
+export type Trace = { seq: number; event: string; attempt: number; at: string; payload: { stage?: string; message?: string; elapsed_ms?: number } };
+export type Card = { label: string; value: Cell; unit: string; change?: string | null; delta_unit?: string };
+export type Widget = { id: string; kind: "kpis" | "line" | "bar" | "scatter" | "table"; title: string; rows?: Row[]; keys?: string[]; cards?: Card[]; period?: string; unit?: string; axis_labels?: string[] };
+export type Report = {
+  outcome: string; title: string; widgets: Widget[]; mode: string;
+  findings: { id: string; title: string; amount: string; segment: string | null; segment_amount?: string | null; note?: string; evidence_id: string }[];
+  recommendations: { title: string; text: string; evidence_id: string }[];
+  limitations: string[]; message?: string;
+};
+export type Pin = { id: string; run_id: string; dataset_name: string; widget: Widget };
+export type Evidence = { widget: Widget; dataset: string; query?: { sql: string; parameters: string[] }; plan: object; validated: boolean };
+export const sampleQuestion = "Compare Q2 2025 with Q1 2025. Analyze overall performance, identify the three biggest negative contributors to profit, visualize trends, and suggest actions.";
+export const active = new Set(["queued", "running", "retry_wait"]);

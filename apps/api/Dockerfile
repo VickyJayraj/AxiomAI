@@ -1,0 +1,26 @@
+FROM node:24-slim AS web-build
+WORKDIR /web
+RUN npm install -g pnpm@11.17.0
+COPY apps/web/package.json apps/web/pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
+COPY apps/web/ ./
+ARG NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+ENV NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=$NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY NEXT_TELEMETRY_DISABLED=1
+RUN pnpm build
+
+FROM python:3.13-slim
+COPY --from=ghcr.io/astral-sh/uv:0.11.10 /uv /usr/local/bin/uv
+WORKDIR /app/apps/api
+ENV UV_COMPILE_BYTECODE=1 UV_NO_CACHE=1 PYTHONUNBUFFERED=1
+COPY apps/api/pyproject.toml apps/api/uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project
+COPY apps/api/axiom ./axiom
+COPY apps/api/migrations ./migrations
+COPY --from=web-build /web/out /app/apps/web/out
+COPY datasets/retail-v1/retail_sales.csv /app/datasets/retail-v1/retail_sales.csv
+RUN useradd --system --uid 10001 --no-create-home axiom \
+    && install -d -o axiom -g axiom -m 0750 /run/axiom
+USER 10001
+ENV PATH="/app/apps/api/.venv/bin:$PATH"
+EXPOSE 3000
+CMD ["uvicorn", "axiom.api:app", "--host", "0.0.0.0", "--port", "3000", "--no-access-log"]

@@ -1,0 +1,496 @@
+{
+  "schema_version": 1,
+  "profile": {
+    "rows": 4644,
+    "columns": [
+      "order_line_id",
+      "order_date",
+      "region",
+      "category",
+      "channel",
+      "currency",
+      "units",
+      "returned_units",
+      "list_price_cents",
+      "discount_per_unit_cents",
+      "unit_cost_cents",
+      "return_handling_per_unit_cents",
+      "campaign"
+    ],
+    "date_min": "2025-01-01",
+    "date_max": "2025-06-24",
+    "duplicate_rows": 0,
+    "campaign_null_count": 4023,
+    "sha256": "81e4fbd516c6d1eac9d2f28de0f5e90b04423baff1db7f4a7f3475b1accd6400"
+  },
+  "overall": {
+    "lines": 4644,
+    "units": 23220,
+    "returned_units": 1356,
+    "gross_sales_cents": 638550000,
+    "discounts_cents": 50940000,
+    "refunds_cents": 34085700,
+    "net_revenue_cents": 553524300,
+    "cogs_cents": 369000000,
+    "return_handling_cents": 2034000,
+    "profit_cents": 182490300,
+    "margin_pct": "32.968796",
+    "return_rate_pct": "5.839793"
+  },
+  "quarters": {
+    "2025-Q1": {
+      "lines": 2160,
+      "units": 10800,
+      "returned_units": 468,
+      "gross_sales_cents": 297000000,
+      "discounts_cents": 15750000,
+      "refunds_cents": 12187500,
+      "net_revenue_cents": 269062500,
+      "cogs_cents": 162000000,
+      "return_handling_cents": 702000,
+      "profit_cents": 106360500,
+      "margin_pct": "39.530035",
+      "return_rate_pct": "4.333333"
+    },
+    "2025-Q2": {
+      "lines": 2484,
+      "units": 12420,
+      "returned_units": 888,
+      "gross_sales_cents": 341550000,
+      "discounts_cents": 35190000,
+      "refunds_cents": 21898200,
+      "net_revenue_cents": 284461800,
+      "cogs_cents": 207000000,
+      "return_handling_cents": 1332000,
+      "profit_cents": 76129800,
+      "margin_pct": "26.762750",
+      "return_rate_pct": "7.149758"
+    }
+  },
+  "comparison": {
+    "net_revenue_change_pct": "5.723317",
+    "profit_change_pct": "-28.422864",
+    "margin_change_pp": "-12.767285",
+    "return_rate_change_pp": "2.816425"
+  },
+  "months": {
+    "2025-01": {
+      "lines": 720,
+      "units": 3600,
+      "returned_units": 144,
+      "gross_sales_cents": 99000000,
+      "discounts_cents": 5250000,
+      "refunds_cents": 3750000,
+      "net_revenue_cents": 90000000,
+      "cogs_cents": 54000000,
+      "return_handling_cents": 216000,
+      "profit_cents": 35784000,
+      "margin_pct": "39.760000",
+      "return_rate_pct": "4.000000"
+    },
+    "2025-02": {
+      "lines": 756,
+      "units": 3780,
+      "returned_units": 180,
+      "gross_sales_cents": 103950000,
+      "discounts_cents": 5512500,
+      "refunds_cents": 4687500,
+      "net_revenue_cents": 93750000,
+      "cogs_cents": 56700000,
+      "return_handling_cents": 270000,
+      "profit_cents": 36780000,
+      "margin_pct": "39.232000",
+      "return_rate_pct": "4.761905"
+    },
+    "2025-03": {
+      "lines": 684,
+      "units": 3420,
+      "returned_units": 144,
+      "gross_sales_cents": 94050000,
+      "discounts_cents": 4987500,
+      "refunds_cents": 3750000,
+      "net_revenue_cents": 85312500,
+      "cogs_cents": 51300000,
+      "return_handling_cents": 216000,
+      "profit_cents": 33796500,
+      "margin_pct": "39.614945",
+      "return_rate_pct": "4.210526"
+    },
+    "2025-04": {
+      "lines": 792,
+      "units": 3960,
+      "returned_units": 288,
+      "gross_sales_cents": 108900000,
+      "discounts_cents": 11220000,
+      "refunds_cents": 7102200,
+      "net_revenue_cents": 90577800,
+      "cogs_cents": 66000000,
+      "return_handling_cents": 432000,
+      "profit_cents": 24145800,
+      "margin_pct": "26.657525",
+      "return_rate_pct": "7.272727"
+    },
+    "2025-05": {
+      "lines": 828,
+      "units": 4140,
+      "returned_units": 300,
+      "gross_sales_cents": 113850000,
+      "discounts_cents": 11730000,
+      "refunds_cents": 7398000,
+      "net_revenue_cents": 94722000,
+      "cogs_cents": 69000000,
+      "return_handling_cents": 450000,
+      "profit_cents": 25272000,
+      "margin_pct": "26.680180",
+      "return_rate_pct": "7.246377"
+    },
+    "2025-06": {
+      "lines": 864,
+      "units": 4320,
+      "returned_units": 300,
+      "gross_sales_cents": 118800000,
+      "discounts_cents": 12240000,
+      "refunds_cents": 7398000,
+      "net_revenue_cents": 99162000,
+      "cogs_cents": 72000000,
+      "return_handling_cents": 450000,
+      "profit_cents": 26712000,
+      "margin_pct": "26.937738",
+      "return_rate_pct": "6.944444"
+    }
+  },
+  "segments": {
+    "region": {
+      "2025-Q1": {
+        "East": {
+          "lines": 540,
+          "units": 2700,
+          "returned_units": 117,
+          "gross_sales_cents": 74250000,
+          "discounts_cents": 3937500,
+          "refunds_cents": 3046875,
+          "net_revenue_cents": 67265625,
+          "cogs_cents": 40500000,
+          "return_handling_cents": 175500,
+          "profit_cents": 26590125,
+          "margin_pct": "39.530035",
+          "return_rate_pct": "4.333333"
+        },
+        "North": {
+          "lines": 540,
+          "units": 2700,
+          "returned_units": 117,
+          "gross_sales_cents": 74250000,
+          "discounts_cents": 3937500,
+          "refunds_cents": 3046875,
+          "net_revenue_cents": 67265625,
+          "cogs_cents": 40500000,
+          "return_handling_cents": 175500,
+          "profit_cents": 26590125,
+          "margin_pct": "39.530035",
+          "return_rate_pct": "4.333333"
+        },
+        "South": {
+          "lines": 540,
+          "units": 2700,
+          "returned_units": 117,
+          "gross_sales_cents": 74250000,
+          "discounts_cents": 3937500,
+          "refunds_cents": 3046875,
+          "net_revenue_cents": 67265625,
+          "cogs_cents": 40500000,
+          "return_handling_cents": 175500,
+          "profit_cents": 26590125,
+          "margin_pct": "39.530035",
+          "return_rate_pct": "4.333333"
+        },
+        "West": {
+          "lines": 540,
+          "units": 2700,
+          "returned_units": 117,
+          "gross_sales_cents": 74250000,
+          "discounts_cents": 3937500,
+          "refunds_cents": 3046875,
+          "net_revenue_cents": 67265625,
+          "cogs_cents": 40500000,
+          "return_handling_cents": 175500,
+          "profit_cents": 26590125,
+          "margin_pct": "39.530035",
+          "return_rate_pct": "4.333333"
+        }
+      },
+      "2025-Q2": {
+        "East": {
+          "lines": 621,
+          "units": 3105,
+          "returned_units": 222,
+          "gross_sales_cents": 85387500,
+          "discounts_cents": 4528125,
+          "refunds_cents": 5779800,
+          "net_revenue_cents": 75079575,
+          "cogs_cents": 51750000,
+          "return_handling_cents": 333000,
+          "profit_cents": 22996575,
+          "margin_pct": "30.629602",
+          "return_rate_pct": "7.149758"
+        },
+        "North": {
+          "lines": 621,
+          "units": 3105,
+          "returned_units": 222,
+          "gross_sales_cents": 85387500,
+          "discounts_cents": 4528125,
+          "refunds_cents": 5779800,
+          "net_revenue_cents": 75079575,
+          "cogs_cents": 51750000,
+          "return_handling_cents": 333000,
+          "profit_cents": 22996575,
+          "margin_pct": "30.629602",
+          "return_rate_pct": "7.149758"
+        },
+        "South": {
+          "lines": 621,
+          "units": 3105,
+          "returned_units": 222,
+          "gross_sales_cents": 85387500,
+          "discounts_cents": 4528125,
+          "refunds_cents": 5779800,
+          "net_revenue_cents": 75079575,
+          "cogs_cents": 51750000,
+          "return_handling_cents": 333000,
+          "profit_cents": 22996575,
+          "margin_pct": "30.629602",
+          "return_rate_pct": "7.149758"
+        },
+        "West": {
+          "lines": 621,
+          "units": 3105,
+          "returned_units": 222,
+          "gross_sales_cents": 85387500,
+          "discounts_cents": 21605625,
+          "refunds_cents": 4558800,
+          "net_revenue_cents": 59223075,
+          "cogs_cents": 51750000,
+          "return_handling_cents": 333000,
+          "profit_cents": 7140075,
+          "margin_pct": "12.056238",
+          "return_rate_pct": "7.149758"
+        }
+      }
+    },
+    "category": {
+      "2025-Q1": {
+        "Electronics": {
+          "lines": 720,
+          "units": 3600,
+          "returned_units": 156,
+          "gross_sales_cents": 162000000,
+          "discounts_cents": 8400000,
+          "refunds_cents": 6656000,
+          "net_revenue_cents": 146944000,
+          "cogs_cents": 93600000,
+          "return_handling_cents": 234000,
+          "profit_cents": 53110000,
+          "margin_pct": "36.143020",
+          "return_rate_pct": "4.333333"
+        },
+        "Furniture": {
+          "lines": 720,
+          "units": 3600,
+          "returned_units": 156,
+          "gross_sales_cents": 108000000,
+          "discounts_cents": 5700000,
+          "refunds_cents": 4433000,
+          "net_revenue_cents": 97867000,
+          "cogs_cents": 57600000,
+          "return_handling_cents": 234000,
+          "profit_cents": 40033000,
+          "margin_pct": "40.905515",
+          "return_rate_pct": "4.333333"
+        },
+        "Office Supplies": {
+          "lines": 720,
+          "units": 3600,
+          "returned_units": 156,
+          "gross_sales_cents": 27000000,
+          "discounts_cents": 1650000,
+          "refunds_cents": 1098500,
+          "net_revenue_cents": 24251500,
+          "cogs_cents": 10800000,
+          "return_handling_cents": 234000,
+          "profit_cents": 13217500,
+          "margin_pct": "54.501783",
+          "return_rate_pct": "4.333333"
+        }
+      },
+      "2025-Q2": {
+        "Electronics": {
+          "lines": 828,
+          "units": 4140,
+          "returned_units": 296,
+          "gross_sales_cents": 186300000,
+          "discounts_cents": 18975000,
+          "refunds_cents": 11961400,
+          "net_revenue_cents": 155363600,
+          "cogs_cents": 107640000,
+          "return_handling_cents": 444000,
+          "profit_cents": 47279600,
+          "margin_pct": "30.431581",
+          "return_rate_pct": "7.149758"
+        },
+        "Furniture": {
+          "lines": 828,
+          "units": 4140,
+          "returned_units": 296,
+          "gross_sales_cents": 124200000,
+          "discounts_cents": 12765000,
+          "refunds_cents": 7965400,
+          "net_revenue_cents": 103469600,
+          "cogs_cents": 86940000,
+          "return_handling_cents": 444000,
+          "profit_cents": 16085600,
+          "margin_pct": "15.546209",
+          "return_rate_pct": "7.149758"
+        },
+        "Office Supplies": {
+          "lines": 828,
+          "units": 4140,
+          "returned_units": 296,
+          "gross_sales_cents": 31050000,
+          "discounts_cents": 3450000,
+          "refunds_cents": 1971400,
+          "net_revenue_cents": 25628600,
+          "cogs_cents": 12420000,
+          "return_handling_cents": 444000,
+          "profit_cents": 12764600,
+          "margin_pct": "49.806076",
+          "return_rate_pct": "7.149758"
+        }
+      }
+    },
+    "channel": {
+      "2025-Q1": {
+        "Direct": {
+          "lines": 720,
+          "units": 3600,
+          "returned_units": 156,
+          "gross_sales_cents": 99000000,
+          "discounts_cents": 4950000,
+          "refunds_cents": 4075500,
+          "net_revenue_cents": 89974500,
+          "cogs_cents": 54000000,
+          "return_handling_cents": 234000,
+          "profit_cents": 35740500,
+          "margin_pct": "39.722921",
+          "return_rate_pct": "4.333333"
+        },
+        "Marketplace": {
+          "lines": 720,
+          "units": 3600,
+          "returned_units": 156,
+          "gross_sales_cents": 99000000,
+          "discounts_cents": 5310000,
+          "refunds_cents": 4059900,
+          "net_revenue_cents": 89630100,
+          "cogs_cents": 54000000,
+          "return_handling_cents": 234000,
+          "profit_cents": 35396100,
+          "margin_pct": "39.491309",
+          "return_rate_pct": "4.333333"
+        },
+        "Retail": {
+          "lines": 720,
+          "units": 3600,
+          "returned_units": 156,
+          "gross_sales_cents": 99000000,
+          "discounts_cents": 5490000,
+          "refunds_cents": 4052100,
+          "net_revenue_cents": 89457900,
+          "cogs_cents": 54000000,
+          "return_handling_cents": 234000,
+          "profit_cents": 35223900,
+          "margin_pct": "39.374834",
+          "return_rate_pct": "4.333333"
+        }
+      },
+      "2025-Q2": {
+        "Direct": {
+          "lines": 828,
+          "units": 4140,
+          "returned_units": 180,
+          "gross_sales_cents": 113850000,
+          "discounts_cents": 11385000,
+          "refunds_cents": 4455000,
+          "net_revenue_cents": 98010000,
+          "cogs_cents": 69000000,
+          "return_handling_cents": 270000,
+          "profit_cents": 28740000,
+          "margin_pct": "29.323538",
+          "return_rate_pct": "4.347826"
+        },
+        "Marketplace": {
+          "lines": 828,
+          "units": 4140,
+          "returned_units": 528,
+          "gross_sales_cents": 113850000,
+          "discounts_cents": 11799000,
+          "refunds_cents": 13015200,
+          "net_revenue_cents": 89035800,
+          "cogs_cents": 69000000,
+          "return_handling_cents": 792000,
+          "profit_cents": 19243800,
+          "margin_pct": "21.613553",
+          "return_rate_pct": "12.753623"
+        },
+        "Retail": {
+          "lines": 828,
+          "units": 4140,
+          "returned_units": 180,
+          "gross_sales_cents": 113850000,
+          "discounts_cents": 12006000,
+          "refunds_cents": 4428000,
+          "net_revenue_cents": 97416000,
+          "cogs_cents": 69000000,
+          "return_handling_cents": 270000,
+          "profit_cents": 28146000,
+          "margin_pct": "28.892584",
+          "return_rate_pct": "4.347826"
+        }
+      }
+    }
+  },
+  "profit_bridge": {
+    "profit_delta_cents": -30230700,
+    "effects_cents": {
+      "volume_mix": "15954075.00",
+      "list_price": "0.00",
+      "discount": "-17077500.00",
+      "refund": "-7882575.00",
+      "product_cost": "-20700000.00",
+      "return_handling": "-524700.00"
+    },
+    "top_three_adverse_effects": [
+      "product_cost",
+      "discount",
+      "refund"
+    ],
+    "concentrations_cents": {
+      "discount": {
+        "East": "0.00",
+        "North": "0.00",
+        "South": "0.00",
+        "West": "-17077500.00"
+      },
+      "refund": {
+        "Direct": "231825.00",
+        "Marketplace": "-8346315.00",
+        "Retail": "231915.00"
+      },
+      "product_cost": {
+        "Electronics": "0.00",
+        "Furniture": "-20700000.00",
+        "Office Supplies": "0.00"
+      }
+    }
+  }
+}
