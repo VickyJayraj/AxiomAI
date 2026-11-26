@@ -18,6 +18,17 @@ curl --fail http://127.0.0.1:3000/health/ready
 
 The migration must finish before the application and worker can start. The runner starts without cloud credentials or external network access. It processes one bounded input per subprocess. The worker retains the durable PostgreSQL job queue and handles ingestion, analysis, and deletion.
 
+## Vercel
+
+The Vercel configuration serves the same application image as one HTTP service and runs the job worker as a Daemon. The Daemon starts its parser under a separate Unix user with a network syscall filter. The workflow still uses PostgreSQL leases, and the worker connects to the parser over a private Unix socket inside the Daemon.
+
+- Set `AXIOM_IMAGE_USER=0` as a build variable for the Vercel image. The launcher drops privileges before serving HTTP or handling jobs.
+- Set `AXIOM_UPLOAD_MIB=20` and `VERCEL_SUPPORT_LARGE_REQUEST_BODY=1` on Vercel. The app and web build use the same upload limit.
+- Apply migrations to a hosted PostgreSQL schema and configure the restricted runtime connection, private object storage, model key, and Clerk environment. For a database that uses a private CA, set `AXIOM_DATABASE_CA_B64` to the provider's base64-encoded PEM and use `sslmode=verify-full sslrootcert=/app/database-ca.pem` in the database connection settings. The worker launcher creates the socket in its container. Set `AXIOM_RUNNER_SOCKET=/tmp/axiom-runner.sock` for the HTTP service's production startup contract.
+- Use Clerk development keys for a temporary authenticated release on a `vercel.app` hostname. Set the exact HTTPS origin in `AXIOM_ALLOWED_ORIGINS`. Use an owned domain and a Clerk production instance when launching with production identity.
+
+Daemons run in the Vercel production environment. On Hobby, one 1 GiB worker can run for up to 420 hours per month, subject to compute quotas. [Vercel Daemon limits](https://vercel.com/docs/daemons/limits) · [Vercel large request support](https://vercel.com/changelog/vercel-functions-now-support-request-bodies-up-to-20mib) · [Clerk on Vercel](https://clerk.com/docs/guides/development/deployment/vercel)
+
 ## Smoke test and operate
 
 Open your public Axiom URL and sign in. Create a workspace and enable Groq processing in Settings. Run the retail sample, inspect the evidence, and pin a chart. Compare the key results with `datasets/retail-v1/README.md`. Upload a small spreadsheet and test the separate ingestion path. Confirm browser reload restores the pinned chart and history. Test workspace isolation with two signed-in accounts.

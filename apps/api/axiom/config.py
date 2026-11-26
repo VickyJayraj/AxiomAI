@@ -2,7 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urlparse
 
-from pydantic import SecretStr, model_validator
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 MAX_UPLOAD = 25 * 1024 * 1024
@@ -27,7 +27,12 @@ class Settings(BaseSettings):
     runner_socket: Path | None = None
     web_dir: Path = REPO / "apps/web/out"
     provider_daily_tokens: int = 400_000
+    upload_mib: int = Field(default=25, ge=1, le=MAX_UPLOAD // (1024 * 1024))
     demo_file: Path = REPO / "datasets/retail-v1/retail_sales.csv"
+
+    @property
+    def upload_limit(self):
+        return self.upload_mib * 1024 * 1024
 
     @property
     def origins(self):

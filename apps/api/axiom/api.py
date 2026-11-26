@@ -417,6 +417,8 @@ def dataset(wid: UUID, did: UUID, actor: User):
 
 
 def create_upload(conn, wid, actor, body, *, identity=None):
+    if body.content_length > cfg.upload_limit:
+        fail(413, f"Uploads are limited to {cfg.upload_mib} MiB")
     filename = Path(body.filename.replace("\\", "/")).name
     if Path(filename).suffix.lower() not in {".csv", ".xlsx"} or "\x00" in filename:
         fail(415, "Choose a CSV or XLSX file")
@@ -513,7 +515,7 @@ async def upload_bytes(wid: UUID, did: UUID, actor: User, request: Request):
         with file.open("wb") as output:
             async for chunk in request.stream():
                 count += len(chunk)
-                if count > row["size_bytes"] or count > MAX_UPLOAD:
+                if count > row["size_bytes"] or count > cfg.upload_limit:
                     fail(413, "File is larger than the declared limit")
                 output.write(chunk)
         if count != row["size_bytes"]:

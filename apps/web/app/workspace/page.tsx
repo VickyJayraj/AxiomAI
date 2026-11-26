@@ -24,6 +24,7 @@ const WidgetBody = dynamic(() => import("./charts").then(module => module.Widget
 const Table = dynamic(() => import("./charts").then(module => module.Table));
 const noToken = async () => null;
 const publicKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
+const uploadMiB = Number(process.env.NEXT_PUBLIC_AXIOM_UPLOAD_MIB ?? "25");
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 const message = (error: unknown) => error instanceof Error ? error.message : "Request failed.";
 type View = "analysis" | "datasets" | "dashboard" | "settings";
@@ -326,6 +327,7 @@ function Studio({ api, workspace, spaces, account, change, create, sample, updat
     const form = new FormData(event.currentTarget);
     const file = form.get("dataset");
     if (!(file instanceof File) || !file.size) { setError("Choose a CSV or Excel file."); return; }
+    if (file.size > uploadMiB * 1024 * 1024) { setError(`Uploads are limited to ${uploadMiB} MiB.`); return; }
     const sheet = String(form.get("sheet") ?? "").trim();
     setUpload(false); setReplacement(""); setView("datasets");
     void action(`Uploading ${file.name}…`, async () => {
@@ -514,7 +516,7 @@ function Studio({ api, workspace, spaces, account, change, create, sample, updat
     {upload && <Dialog title={replacement ? "Upload a new dataset version" : "Upload a dataset"} close={() => { setUpload(false); setReplacement(""); }}><form className="stack" onSubmit={uploadDataset}>
       <label>CSV or Excel file<input type="file" name="dataset" accept=".csv,.xlsx" required /></label>
       <label>Excel sheet name <small>(optional)</small><input name="sheet" maxLength={31} placeholder="First visible sheet" /></label>
-      <p className="muted">Up to 25 MiB. Each upload creates an immutable dataset.</p>
+      <p className="muted">Up to {uploadMiB} MiB. Each upload creates an immutable dataset.</p>
       <button className="button button-accent"><Upload size={16}/> Upload and profile</button>
     </form></Dialog>}
     {evidence && <Dialog title={evidence.detail.widget.title} close={() => setEvidence(null)} wide>
