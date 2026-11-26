@@ -23,11 +23,11 @@ The migration must finish before the application and worker can start. The runne
 The Vercel configuration serves the same application image as one HTTP service and runs the job worker as a Daemon. The Daemon starts its parser under a separate Unix user with a network syscall filter. The workflow still uses PostgreSQL leases, and the worker connects to the parser over a private Unix socket inside the Daemon.
 
 - Set `AXIOM_IMAGE_USER=0` as a build variable for the Vercel image. The launcher drops privileges before serving HTTP or handling jobs.
-- Set `AXIOM_UPLOAD_MIB=20` and `VERCEL_SUPPORT_LARGE_REQUEST_BODY=1` on Vercel. The app and web build use the same upload limit.
+- Set `AXIOM_UPLOAD_MIB=4` for the basic Vercel request-body limit. The app and web build use the same upload limit. Higher limits require compatible Vercel compute settings or direct uploads to object storage.
 - Apply migrations to a hosted PostgreSQL schema and configure the restricted runtime connection, private object storage, model key, and Clerk environment. For a database that uses a private CA, set `AXIOM_DATABASE_CA_B64` to the provider's base64-encoded PEM and use `sslmode=verify-full sslrootcert=/app/database-ca.pem` in the database connection settings. The worker launcher creates the socket in its container. Set `AXIOM_RUNNER_SOCKET=/tmp/axiom-runner.sock` for the HTTP service's production startup contract.
 - Use Clerk development keys for a temporary authenticated release on a `vercel.app` hostname. Set the exact HTTPS origin in `AXIOM_ALLOWED_ORIGINS`. Use an owned domain and a Clerk production instance when launching with production identity.
 
-Daemons run in the Vercel production environment. On Hobby, one 1 GiB worker can run for up to 420 hours per month, subject to compute quotas. [Vercel Daemon limits](https://vercel.com/docs/daemons/limits) · [Vercel large request support](https://vercel.com/changelog/vercel-functions-now-support-request-bodies-up-to-20mib) · [Clerk on Vercel](https://clerk.com/docs/guides/development/deployment/vercel)
+Daemons run in the Vercel production environment. On Hobby, one 1 GiB worker can run for up to 420 hours per month, subject to compute quotas. [Vercel Daemon limits](https://vercel.com/docs/daemons/limits) · [Vercel request limits](https://vercel.com/docs/functions/limitations#request-body-size) · [Clerk on Vercel](https://clerk.com/docs/guides/development/deployment/vercel)
 
 ## Smoke test and operate
 
