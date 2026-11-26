@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="AXIOM_", env_file=".env", extra="ignore")
     env: str = "development"
     database_url: str = "postgresql://axiom:axiom@127.0.0.1:5432/axiom"
+    db_transaction_pooler: bool = False
     allowed_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
     dev_auth: bool = False
     data_dir: Path = Path(".data")

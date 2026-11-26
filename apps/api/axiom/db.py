@@ -12,9 +12,14 @@ pool = None
 def open_pool():
     global pool
     if pool is None:
+        config = settings()
+        transaction_pooler = config.db_transaction_pooler
+        options = {"row_factory": dict_row, "connect_timeout": 3}
+        if transaction_pooler:
+            options["prepare_threshold"] = None
         pool = ConnectionPool(
-            conninfo=settings().database_url, min_size=1, max_size=12, timeout=3,
-            kwargs={"row_factory": dict_row, "connect_timeout": 3}, open=False
+            conninfo=config.database_url, min_size=0 if transaction_pooler else 1,
+            max_size=2 if transaction_pooler else 12, timeout=3, kwargs=options, open=False,
         )
         pool.open(wait=True)
 
