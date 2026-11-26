@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     data_dir: Path = Path(".data")
     bucket: str = ""
     clerk_issuer: str = ""
+    clerk_publishable_key: str = Field(default="", validation_alias="NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY")
     clerk_jwks_url: str = ""
     clerk_secret_key: str = ""
     clerk_audience: str = ""

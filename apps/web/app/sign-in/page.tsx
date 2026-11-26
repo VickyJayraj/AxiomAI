@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { useAppConfig } from "../app-config";
 import { Brand } from "../brand";
 import { axiomClerkLocalization } from "../clerk-localization";
 
@@ -20,7 +21,7 @@ function Login() {
 }
 
 export default function SignInPage() {
-  const key = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
+  const config = useAppConfig();
   return <main className="auth-page">
     <Image src="/canyon.webp" alt="" fill priority sizes="100vw" className="auth-image" />
     <header><Brand /><Link href="/" className="auth-back"><ArrowLeft size={16}/> Back to Axiom</Link></header>
@@ -31,13 +32,15 @@ export default function SignInPage() {
         <p>Sign in to open your datasets, saved analyses, and dashboards.</p>
       </section>
       <div className="auth-panel">
-        {key
-          ? <ClerkProvider publishableKey={key} localization={axiomClerkLocalization}><Login /></ClerkProvider>
+        {config === undefined && <p role="status">Loading sign-in…</p>}
+        {config !== undefined && (config?.clerk_publishable_key
+          ? <ClerkProvider publishableKey={config.clerk_publishable_key} localization={axiomClerkLocalization}><Login /></ClerkProvider>
           : <section className="auth-unavailable">
             <h2>Sign in</h2>
-            <p>Clerk sign-in needs a publishable key in this environment.</p>
-            <Link className="button button-outline" href="/workspace">Open local workspace <ArrowRight size={16}/></Link>
-          </section>}
+            {config?.demo_auth
+              ? <Link className="button button-outline" href="/workspace">Open local workspace <ArrowRight size={16}/></Link>
+              : <p>Sign-in is unavailable. Try again shortly.</p>}
+          </section>)}
       </div>
     </div>
   </main>;

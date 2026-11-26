@@ -8,6 +8,7 @@ import {
   Activity, ArrowDown, ArrowDownToLine, ArrowRight, ArrowUp, ArrowUpRight, Check, ChevronRight, CircleDashed, Database, FileSpreadsheet,
   LayoutDashboard, ListFilter, Menu, MessageSquareText, Paperclip, Pin as PinIcon, Plus, Send, Settings2, Sparkles, Upload, X,
 } from "lucide-react";
+import { useAppConfig } from "../app-config";
 import { Brand } from "../brand";
 import { axiomClerkLocalization } from "../clerk-localization";
 import { ApiError, json, makeClient } from "./client";
@@ -23,8 +24,6 @@ const WidgetBody = dynamic(() => import("./charts").then(module => module.Widget
 });
 const Table = dynamic(() => import("./charts").then(module => module.Table));
 const noToken = async () => null;
-const publicKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
-const uploadMiB = Number(process.env.NEXT_PUBLIC_AXIOM_UPLOAD_MIB ?? "25");
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 const message = (error: unknown) => error instanceof Error ? error.message : "Request failed.";
 type View = "analysis" | "datasets" | "dashboard" | "settings";
@@ -35,7 +34,7 @@ const navigation = [
   { id: "settings", label: "Settings", icon: Settings2 },
 ] as const;
 
-function AuthWorkspace() {
+function AuthWorkspace({ uploadMiB }: { uploadMiB: number }) {
   const { getToken, isLoaded, isSignedIn, userId } = useAuth();
   if (!isLoaded) return <Gate><p>Loading your session…</p></Gate>;
   if (!isSignedIn) {
@@ -43,7 +42,7 @@ function AuthWorkspace() {
     const redirect = sample ? "/workspace?sample=1" : "/workspace";
     return <Gate><SignIn routing="hash" forceRedirectUrl={redirect} signUpForceRedirectUrl={redirect} /></Gate>;
   }
-  return <WorkspaceGate key={userId} getToken={getToken} account={<UserButton />} />;
+  return <WorkspaceGate key={userId} getToken={getToken} account={<UserButton />} uploadMiB={uploadMiB} />;
 }
 
 function Gate({ children }: { children: ReactNode }) {
@@ -51,12 +50,22 @@ function Gate({ children }: { children: ReactNode }) {
 }
 
 export default function WorkspacePage() {
-  return publicKey
-    ? <ClerkProvider publishableKey={publicKey} localization={axiomClerkLocalization}><AuthWorkspace /></ClerkProvider>
-    : <WorkspaceGate getToken={noToken} />;
+  const config = useAppConfig();
+  if (config === undefined) return <Gate><p role="status">Loading workspace…</p></Gate>;
+  if (config?.clerk_publishable_key) {
+    return <ClerkProvider publishableKey={config.clerk_publishable_key} localization={axiomClerkLocalization}>
+      <AuthWorkspace uploadMiB={config.upload_mib} />
+    </ClerkProvider>;
+  }
+  if (config?.demo_auth) return <WorkspaceGate getToken={noToken} uploadMiB={config.upload_mib} />;
+  return <Gate><p>Sign-in is unavailable. Try again shortly.</p></Gate>;
 }
 
-function WorkspaceGate({ getToken, account }: { getToken: () => Promise<string | null>; account?: ReactNode }) {
+function WorkspaceGate({ getToken, account, uploadMiB }: {
+  getToken: () => Promise<string | null>;
+  account?: ReactNode;
+  uploadMiB: number;
+}) {
   const api = useMemo(() => makeClient(getToken), [getToken]);
   const [spaces, setSpaces] = useState<Workspace[]>([]);
   const [selected, setSelected] = useState("");
@@ -136,7 +145,7 @@ function WorkspaceGate({ getToken, account }: { getToken: () => Promise<string |
   const workspace = spaces.find(item => item.id === selected);
   return <>
     {workspace ? <Studio key={workspace.id} api={api} workspace={workspace} spaces={spaces} account={account}
-      change={setSelected} create={() => setDialog(true)} sample={sampleSpace === workspace.id}
+      change={setSelected} create={() => setDialog(true)} sample={sampleSpace === workspace.id} uploadMiB={uploadMiB}
       update={item => setSpaces(previous => previous.map(space => space.id === item.id ? item : space))}
       remove={() => {
         const remaining = spaces.filter(item => item.id !== workspace.id);
@@ -152,8 +161,8 @@ function WorkspaceGate({ getToken, account }: { getToken: () => Promise<string |
   </>;
 }
 
-function Studio({ api, workspace, spaces, account, change, create, sample, update, remove }: {
-  api: Client; workspace: Workspace; spaces: Workspace[]; account?: ReactNode; sample: boolean;
+function Studio({ api, workspace, spaces, account, change, create, sample, update, remove, uploadMiB }: {
+  api: Client; workspace: Workspace; spaces: Workspace[]; account?: ReactNode; sample: boolean; uploadMiB: number;
   change: (id: string) => void; create: () => void; update: (item: Workspace) => void; remove: () => void;
 }) {
   const base = `/v1/workspaces/${workspace.id}`;

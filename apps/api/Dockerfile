@@ -5,9 +5,8 @@ COPY apps/web/package.json apps/web/pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY apps/web/ ./
 ARG NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
-ARG AXIOM_UPLOAD_MIB=25
 ENV NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=$NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY \
-    NEXT_PUBLIC_AXIOM_UPLOAD_MIB=$AXIOM_UPLOAD_MIB NEXT_TELEMETRY_DISABLED=1
+    NEXT_TELEMETRY_DISABLED=1
 RUN pnpm build
 
 FROM python:3.13-slim
@@ -20,17 +19,13 @@ COPY apps/api/axiom ./axiom
 COPY apps/api/migrations ./migrations
 COPY --from=web-build /web/out /app/apps/web/out
 COPY datasets/retail-v1/retail_sales.csv /app/datasets/retail-v1/retail_sales.csv
-ARG AXIOM_IMAGE_USER=10001
-ARG AXIOM_DATABASE_CA_B64
+ARG AXIOM_IMAGE_USER=0
 RUN useradd --system --uid 10001 --no-create-home axiom \
     && install -d -o axiom -g axiom -m 0750 /run/axiom \
     && if [ "$AXIOM_IMAGE_USER" = 0 ]; then \
         apt-get update && apt-get install -y --no-install-recommends libseccomp2 \
         && rm -rf /var/lib/apt/lists/* \
         && useradd --system --uid 10002 --gid axiom --no-create-home axiom-runner; \
-    fi \
-    && if [ -n "$AXIOM_DATABASE_CA_B64" ]; then \
-        printf '%s' "$AXIOM_DATABASE_CA_B64" | base64 -d > /app/database-ca.pem; \
     fi
 USER $AXIOM_IMAGE_USER
 ENV PATH="/app/apps/api/.venv/bin:$PATH"

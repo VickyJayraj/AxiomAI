@@ -1,6 +1,7 @@
 """Start the application image and supervise the co-located Vercel runner."""
 
 import argparse
+import base64
 import ctypes
 import errno
 import os
@@ -10,7 +11,7 @@ import socket
 import subprocess
 import sys
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 from threading import Event
 
 
@@ -63,7 +64,23 @@ def as_user(user, command):
     ]
 
 
+def prepare_database_ca():
+    encoded = os.environ.get("AXIOM_DATABASE_CA_B64")
+    if encoded:
+        certificate = base64.b64decode(encoded, validate=True)
+        with NamedTemporaryFile(dir="/tmp", prefix="axiom-ca-", delete=False) as copy:
+            path = Path(copy.name)
+            try:
+                copy.write(certificate)
+                copy.flush()
+                os.fchmod(copy.fileno(), 0o644)
+                path.replace("/tmp/axiom-database-ca.pem")
+            finally:
+                path.unlink(missing_ok=True)
+
+
 def serve():
+    prepare_database_ca()
     command = [
         sys.executable, "-m", "uvicorn", "axiom.api:app", "--host", "0.0.0.0",
         "--port", os.environ.get("PORT", "3000"), "--no-access-log",
@@ -84,6 +101,7 @@ def stop_process(process, timeout):
 
 
 def supervise_worker():
+    prepare_database_ca()
     stop = Event()
     for signum in (signal.SIGTERM, signal.SIGINT):
         signal.signal(signum, lambda *_: stop.set())

@@ -5,6 +5,7 @@ x-application: &application
     context: .
     dockerfile: apps/api/Dockerfile
     args:
+      AXIOM_IMAGE_USER: "10001"
       NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:?Set the Clerk publishable key}
   init: true
   cap_drop: [ALL]
@@ -15,6 +16,7 @@ x-api-env: &api_environment
   AXIOM_ENV: production
   AXIOM_DATABASE_URL: ${AXIOM_DATABASE_URL:?Set the production application database URL}
   AXIOM_ALLOWED_ORIGINS: https://${AXIOM_DOMAIN:?Set the public domain}
+  NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:?Set the Clerk publishable key}
   AXIOM_CLERK_ISSUER: ${AXIOM_CLERK_ISSUER:?Set the Clerk issuer}
   AXIOM_CLERK_SECRET_KEY: ${AXIOM_CLERK_SECRET_KEY:?Set the Clerk secret key}
   AXIOM_GROQ_KEY: ${AXIOM_GROQ_KEY:?Set the Groq API key}

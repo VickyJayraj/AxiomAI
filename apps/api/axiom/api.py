@@ -248,6 +248,16 @@ def ready():
     return {"status": "ready"}
 
 
+@app.get("/app-config")
+def app_config(response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    return {
+        "clerk_publishable_key": cfg.clerk_publishable_key,
+        "upload_mib": cfg.upload_mib,
+        "demo_auth": cfg.dev_auth and cfg.env != "production",
+    }
+
+
 @app.get("/v1/workspaces")
 def workspaces(actor: User):
     with connection() as conn:
