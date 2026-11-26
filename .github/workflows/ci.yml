@@ -1,0 +1,52 @@
+name: Axiom checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: axiom
+          POSTGRES_PASSWORD: axiom
+          POSTGRES_DB: axiom
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U axiom"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    env:
+      AXIOM_TEST_DATABASE_URL: postgresql://axiom:axiom@127.0.0.1:5432/axiom
+      AXIOM_DATABASE_URL: postgresql://axiom:axiom@127.0.0.1:5432/axiom
+      AXIOM_DEV_AUTH: "true"
+      AXIOM_DATA_DIR: /tmp/axiom-ci-objects
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm install -g pnpm@11.17.0
+      - run: uv sync --locked --python 3.13
+        working-directory: apps/api
+      - run: uv run --locked ruff check axiom tests && uv run --locked python -m pytest -q
+        working-directory: apps/api
+      - run: python3 datasets/retail-v1/verify.py
+      - run: pnpm install --frozen-lockfile && pnpm typecheck
+        working-directory: apps/web
+      - run: pnpm exec playwright install --with-deps chromium
+        working-directory: apps/web
+      - run: |
+          ./scripts/start.sh > /tmp/axiom.log 2>&1 &
+          app=$!
+          trap 'kill "$app" 2>/dev/null || true' EXIT
+          curl --fail --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:3000/health/ready
+          pnpm --dir apps/web test --workers=1
+          python3 scripts/verify-end-to-end.py
+      - run: docker compose --env-file .env.example config --quiet
